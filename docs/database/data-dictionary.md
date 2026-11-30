@@ -134,9 +134,9 @@ This serves as a single source of truth that helps to understand the context, fo
 | Field | Type | Constraints | Description |
 |---|---|---|---|
 | inventory_id | UUID | PK | Unique inventory identifier |
-| variant_id | UUID | NN, UQ, FK -> `product_variants.variant_id` | Product variant which belongs to this inventory |
-| stock_on_hand | INTEGER | NN, DEFAULT `0` | total product variants present in the system |
-| stock_reserved | INTEGER | NN, DEFAULT `0` | product variants set aside for pending customer orders |
+| variant_id | UUID | NN, UQ, FK -> `variants.variant_id` | Product variant which belongs to this inventory |
+| stock_on_hand | INTEGER | NN, DEFAULT `0` | Number of units of variant present in the stock |
+| stock_reserved | INTEGER | NN, DEFAULT `0` | Number of units of variant set aside for pending customer orders |
 | created_at | TIMESTAMPTZ | NN, DEFAULT CURRENT_TIMESTAMP | inventory creation time |
 | updated_at | TIMESTAMPTZ | NN, DEFAULT CURRENT_TIMESTAMP | last inventory update time |
 
@@ -150,6 +150,7 @@ This serves as a single source of truth that helps to understand the context, fo
 - `CHECK (stock_reserved >= 0)`
 - `CHECK (stock_reserved <= stock_on_hand)`
 - available_stock = stock_on_hand - stock_reserved
+
 
 
 ## Carts

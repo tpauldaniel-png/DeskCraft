@@ -16,6 +16,10 @@ from app.modules.catalogue.models.category import Category  # noqa: F401
 from app.modules.catalogue.models.product import Product  # noqa: F401
 from app.modules.catalogue.models.product_images import ProductImage  # noqa: F401
 from app.modules.catalogue.models.variant import Variant  # noqa: F401
+from app.modules.inventory.models.inventory import Inventory  # noqa: F401
+from app.modules.inventory.models.inventory_movement import (
+    InventoryMovement,  # noqa: F401
+)
 from app.modules.users.models.users import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
