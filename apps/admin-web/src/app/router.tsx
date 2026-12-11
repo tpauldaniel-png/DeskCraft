@@ -6,6 +6,7 @@ import { AdminLoginPage } from "@/pages/admin-login-page";
 import { CategoriesPage } from "@/pages/categories-page";
 import { NotFoundAdminPage } from "@/pages/not-found-page";
 import { ProductsPage } from "@/pages/products-page";
+import { InventoryPage } from "@/pages/inventory-page";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 
@@ -48,6 +49,10 @@ export const router = createBrowserRouter([
                     {
                         path: "products",
                         element: <ProductsPage />
+                    },
+                    {
+                        path: "inventory",
+                        element: <InventoryPage />
                     }
                 ]
             }

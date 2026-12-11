@@ -23,6 +23,7 @@ from app.modules.catalogue.routes.public_category import (
 )
 from app.modules.catalogue.routes.public_product import router as public_product_router
 from app.modules.catalogue.routes.variant import router as variant_router
+from app.modules.inventory.routes.inventory import router as inventory_router
 
 configure_logging()
 
@@ -95,6 +96,7 @@ def create_application() -> FastAPI:
     application.include_router(public_category_router)
     application.include_router(cart_router)
     application.include_router(address_router)
+    application.include_router(inventory_router)
 
     @application.get("/", tags=["Root"])
     async def root() -> dict[str, str]:

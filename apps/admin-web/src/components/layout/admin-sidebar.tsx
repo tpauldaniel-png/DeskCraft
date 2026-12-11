@@ -18,7 +18,7 @@ const navItems = [
     {title: "Dashboard", url: "#", icon: House},
     {title: "Categories", url: "/categories", icon: LayoutGrid},
     {title: "Products", url: "/products", icon: ShoppingBag},
-    {title: "Inventory", url: "#", icon: PackageSearch},
+    {title: "Inventory", url: "/inventory", icon: PackageSearch},
     {title: "Orders", url: "#", icon: FileText},
     {title: "Shipping", url: "#", icon: Truck},
 ]
