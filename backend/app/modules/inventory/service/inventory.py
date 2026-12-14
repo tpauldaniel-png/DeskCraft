@@ -1,11 +1,13 @@
 from uuid import UUID
 
+from fastapi import status
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppException
 from app.modules.inventory.repository.inventory import InventoryRepository
 from app.modules.inventory.schemas.inventory import (
+    InventoryAvailabilityResponse,
     InventoryListResponse,
     InventoryResponse,
     StockAdjustmentResult,
@@ -140,3 +142,54 @@ class InventoryService:
             page=page,
             page_size=page_size,
         )
+
+    async def get_availability(self, variant_id: UUID) -> InventoryAvailabilityResponse:
+
+        variant = await self.inventory_repository.get_variant_by_id(variant_id)
+        if not variant:
+            raise AppException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="VARIANT_NOT_FOUND",
+                message=f"Variant with ID {variant_id} not found.",
+            )
+
+        inventory = await self.inventory_repository.get_inventory_by_variant_id(
+            variant_id
+        )
+
+        if not inventory:
+            return InventoryAvailabilityResponse(
+                variant_id=variant_id,
+                stock_on_hand=0,
+                stock_reserved=0,
+                available_stock=0,
+            )
+
+        return InventoryAvailabilityResponse(
+            variant_id=variant_id,
+            stock_on_hand=inventory.stock_on_hand,
+            stock_reserved=inventory.stock_reserved,
+            available_stock=inventory.stock_on_hand - inventory.stock_reserved,
+        )
+
+    async def ensure_available(
+        self, variant_id: UUID, requested_quantity: int
+    ) -> InventoryAvailabilityResponse:
+
+        if requested_quantity < 1:
+            raise AppException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                code="INVALID_REQUESTED_QUANTITY",
+                message="Requested quantity must be greater than zero.",
+            )
+
+        availability = await self.get_availability(variant_id)
+
+        if requested_quantity > availability.available_stock:
+            raise AppException(
+                status_code=status.HTTP_409_CONFLICT,
+                code="INSUFFICIENT_STOCK",
+                message=f"Requested quantity {requested_quantity} exceeds available stock {availability.available_stock}.",
+            )
+
+        return availability

@@ -39,3 +39,10 @@ class InventoryListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class InventoryAvailabilityResponse(BaseModel):
+    variant_id: UUID
+    stock_on_hand: int = Field(ge=0)
+    stock_reserved: int = Field(ge=0)
+    available_stock: int = Field(ge=0)

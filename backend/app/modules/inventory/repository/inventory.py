@@ -97,3 +97,6 @@ class InventoryRepository:
         result = await self.db.execute(statement)
 
         return [dict(row) for row in result.mappings().all()], total
+
+    async def get_variant_by_id(self, variant_id: UUID) -> Variant | None:
+        return await self.db.get(Variant, variant_id)
