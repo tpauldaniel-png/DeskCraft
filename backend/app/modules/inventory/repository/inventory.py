@@ -1,3 +1,4 @@
+import datetime
 from typing import Any
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from app.modules.catalogue.models.product import Product
 from app.modules.catalogue.models.variant import Variant
 from app.modules.inventory.models.inventory import Inventory
 from app.modules.inventory.models.inventory_movement import InventoryMovement
+from app.modules.inventory.models.reservation import Reservation
 
 
 class InventoryRepository:
@@ -100,3 +102,79 @@ class InventoryRepository:
 
     async def get_variant_by_id(self, variant_id: UUID) -> Variant | None:
         return await self.db.get(Variant, variant_id)
+
+    async def get_inventory_for_update(self, variant_id: UUID) -> Inventory | None:
+        result = await self.db.execute(
+            select(Inventory)
+            .where(Inventory.variant_id == variant_id)
+            .with_for_update()
+        )
+        return result.scalar_one_or_none()
+
+    async def create_reservation(
+        self,
+        *,
+        variant_id: UUID,
+        user_id: UUID,
+        quantity: int,
+        expires_at: datetime,
+    ) -> Reservation:
+        new_reservation = Reservation(
+            variant_id=variant_id,
+            user_id=user_id,
+            quantity=quantity,
+            expires_at=expires_at,
+            status="active",
+        )
+        self.db.add(new_reservation)
+        await self.db.flush()
+        return new_reservation
+
+    async def get_reservation_by_id(
+        self, reservation_id: UUID, user_id: UUID
+    ) -> Reservation | None:
+        result = await self.db.execute(
+            select(Reservation).where(
+                Reservation.reservation_id == reservation_id,
+                Reservation.user_id == user_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def get_reservation_for_update(
+        self, reservation_id: UUID, user_id: UUID
+    ) -> Reservation | None:
+        result = await self.db.execute(
+            select(Reservation)
+            .where(
+                Reservation.reservation_id == reservation_id,
+                Reservation.user_id == user_id,
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
+
+    async def list_due_reservation_ids(self, now: datetime, limit: int) -> list[UUID]:
+
+        result = await self.db.scalars(
+            select(Reservation.reservation_id)
+            .where(Reservation.status == "active", Reservation.expires_at <= now)
+            .order_by(Reservation.expires_at)
+            .limit(limit)
+        )
+        return list(result)
+
+    async def get_reservation_by_reservation_id(self, reservation_id: UUID) -> Reservation | None:
+        return await self.db.get(Reservation, reservation_id)
+
+    async def get_reservation_for_update_by_id(
+        self, reservation_id: UUID
+    ) -> Reservation | None:
+        result = await self.db.execute(
+            select(Reservation)
+            .where(Reservation.reservation_id == reservation_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()

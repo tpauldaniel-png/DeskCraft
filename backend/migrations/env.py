@@ -20,6 +20,7 @@ from app.modules.inventory.models.inventory import Inventory  # noqa: F401
 from app.modules.inventory.models.inventory_movement import (
     InventoryMovement,  # noqa: F401
 )
+from app.modules.inventory.models.reservation import Reservation  # noqa: F401
 from app.modules.users.models.users import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
