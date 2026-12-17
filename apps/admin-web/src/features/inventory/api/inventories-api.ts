@@ -31,3 +31,18 @@ export async function adjustStock(
     );
     return response.data;
 }
+
+export type StockSummary = {
+    out_of_stock: number;
+    low_stock: number;
+    threshold: number;
+}
+
+export async function getStockSummary(threshold: number = 5): Promise<StockSummary> {
+    const response = await apiClient.get<StockSummary>("/api/v1/inventory/stock-summary", {
+        params: {
+            threshold,
+        },
+    });
+    return response.data;
+}

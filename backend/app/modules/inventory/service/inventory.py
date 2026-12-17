@@ -13,6 +13,7 @@ from app.modules.inventory.schemas.inventory import (
     InventoryListResponse,
     InventoryResponse,
     StockAdjustmentResult,
+    StockSummaryResponse,
 )
 
 
@@ -431,3 +432,13 @@ class InventoryService:
                 expired_count += 1
 
         return expired_count
+
+    async def get_stock_summary(self, threshold: int = 5) -> StockSummaryResponse:
+
+        out_of_stock, low_stock = await self.inventory_repository.get_stock_counts(
+            threshold=threshold
+        )
+
+        return StockSummaryResponse(
+            out_of_stock=out_of_stock, low_stock=low_stock, threshold=threshold
+        )

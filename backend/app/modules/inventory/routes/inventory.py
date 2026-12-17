@@ -9,6 +9,7 @@ from app.modules.inventory.schemas.inventory import (
     InventoryListResponse,
     StockAdjustmentRequest,
     StockAdjustmentResult,
+    StockSummaryResponse,
 )
 from app.modules.inventory.service.inventory import InventoryService
 
@@ -50,4 +51,18 @@ async def list_inventory(
     result = await inventory_service.list_inventory(
         page=page, page_size=page_size, search=search
     )
+    return result
+
+
+@router.get(
+    "/stock-summary",
+    response_model=StockSummaryResponse,
+)
+async def get_stock_summary(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user=Depends(require_admin),
+    threshold: Annotated[int, Query(ge=1, le=100)] = 5,
+) -> StockSummaryResponse:
+    inventory_service = InventoryService(db)
+    result = await inventory_service.get_stock_summary(threshold=threshold)
     return result

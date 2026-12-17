@@ -15,7 +15,7 @@ import DeskCraftLogo from "@/assets/dc-logo.webp";
 
 
 const navItems = [
-    {title: "Dashboard", url: "#", icon: House},
+    {title: "Dashboard", url: "/dashboard", icon: House},
     {title: "Categories", url: "/categories", icon: LayoutGrid},
     {title: "Products", url: "/products", icon: ShoppingBag},
     {title: "Inventory", url: "/inventory", icon: PackageSearch},

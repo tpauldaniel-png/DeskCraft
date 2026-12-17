@@ -2,7 +2,7 @@ import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.catalogue.models.product import Product
@@ -165,7 +165,9 @@ class InventoryRepository:
         )
         return list(result)
 
-    async def get_reservation_by_reservation_id(self, reservation_id: UUID) -> Reservation | None:
+    async def get_reservation_by_reservation_id(
+        self, reservation_id: UUID
+    ) -> Reservation | None:
         return await self.db.get(Reservation, reservation_id)
 
     async def get_reservation_for_update_by_id(
@@ -178,3 +180,23 @@ class InventoryRepository:
             .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
+
+    async def get_stock_counts(self, threshold: int = 5) -> tuple[int, int]:
+
+        available = func.coalesce(Inventory.stock_on_hand, 0) - func.coalesce(
+            Inventory.stock_reserved, 0
+        )
+
+        statement = (
+            select(
+                func.count().filter(available == 0),
+                func.count().filter(and_(available > 0, available <= threshold)),
+            )
+            .select_from(Variant)
+            .join(Product, Product.product_id == Variant.product_id)
+            .outerjoin(Inventory, Inventory.variant_id == Variant.variant_id)
+            .where(Variant.is_active.is_(True), Product.is_active.is_(True))
+        )
+
+        out_count, low_count = (await self.db.execute(statement)).one()
+        return int(out_count), int(low_count)

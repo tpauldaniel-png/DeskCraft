@@ -46,3 +46,9 @@ class InventoryAvailabilityResponse(BaseModel):
     stock_on_hand: int = Field(ge=0)
     stock_reserved: int = Field(ge=0)
     available_stock: int = Field(ge=0)
+
+
+class StockSummaryResponse(BaseModel):
+    out_of_stock: int
+    low_stock: int
+    threshold: int
