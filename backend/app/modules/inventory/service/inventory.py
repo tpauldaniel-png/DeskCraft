@@ -428,7 +428,7 @@ class InventoryService:
         expired_count = 0
 
         for reservation_id in due_ids:
-            if await self.expire_reservation:
+            if await self.expire_reservation(reservation_id):
                 expired_count += 1
 
         return expired_count
