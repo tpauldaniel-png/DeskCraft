@@ -69,6 +69,9 @@ Use `Decimal` on the backend for all calculations. Define a consistent two-decim
 
 A preview is informative, not a price lock. If a variant price or the cart changes before the customer places the order, final validation must recalculate from the current server data. The final confirmed order should preserve the prices actually charged as order-item snapshots.
 
+
+- Standard delivery costs ₹60.00 per order, regardless of cart quantity or subtotal. The backend supplies this amount.
+
 ## 5. Ownership, availability, and errors
 
 | Situation | Intended behavior |
