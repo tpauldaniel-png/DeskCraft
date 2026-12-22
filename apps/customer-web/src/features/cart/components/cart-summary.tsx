@@ -38,10 +38,10 @@ export function CartSummary({
             </p>
 
             <Link
-                to="/products"
+                to="/checkout"
                 className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-                Continue shopping
+                Proceed to checkout
             </Link>
         </aside>
     );

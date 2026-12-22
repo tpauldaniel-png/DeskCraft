@@ -92,6 +92,15 @@ export const router = createBrowserRouter([
                         },
                     },
                     {
+                        path: "checkout",
+                        lazy: async () => {
+                            const { CheckoutPage } = await import("@/pages/checkout-page");
+                            return {
+                                Component: CheckoutPage,
+                            };
+                        },
+                    },
+                    {
                         path: "account",
                         lazy: async () => {
                             const { AccountPage } = await import("@/pages/account-page");
